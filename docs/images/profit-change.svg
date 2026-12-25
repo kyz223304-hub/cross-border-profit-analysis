@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="552" viewBox="0 0 1120 552" role="img">
+<title>边际利润变化 · 2026-11 对比 2026-09</title>
+<rect width="1120" height="552" rx="18" fill="#f5f8fa"/>
+<g font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<text x="42" y="43.0" font-size="19" font-weight="600" fill="#50687b" text-anchor="start">2026-11   /   对比 2026-09</text>
+<text x="1078" y="43.0" font-size="18" font-weight="400" fill="#50687b" text-anchor="end">亚马逊美国站  ·  模拟数据  ·  人民币</text>
+<text x="42" y="90.0" font-size="20" font-weight="400" fill="#50687b" text-anchor="start">净销售收入</text>
+<text x="42" y="138.0" font-size="38" font-weight="700" fill="#153049" text-anchor="start">180.45 万</text>
+<text x="232" y="135.0" font-size="19" font-weight="600" fill="#087767" text-anchor="start">+19.06%</text>
+<text x="410" y="90.0" font-size="20" font-weight="400" fill="#50687b" text-anchor="start">边际利润</text>
+<text x="410" y="138.0" font-size="38" font-weight="700" fill="#153049" text-anchor="start">24.85 万</text>
+<text x="600" y="135.0" font-size="19" font-weight="600" fill="#bd482c" text-anchor="start">-2.74%</text>
+<text x="758" y="90.0" font-size="20" font-weight="400" fill="#50687b" text-anchor="start">边际利润率</text>
+<text x="758" y="138.0" font-size="38" font-weight="700" fill="#153049" text-anchor="start">13.77%</text>
+<text x="918" y="135.0" font-size="19" font-weight="600" fill="#bd482c" text-anchor="start">-3.09 个百分点</text>
+<line x1="377" y1="75.0" x2="377" y2="142.0" stroke="#cddae1" stroke-width="1.5" stroke-dasharray="none"/>
+<line x1="726" y1="75.0" x2="726" y2="142.0" stroke="#cddae1" stroke-width="1.5" stroke-dasharray="none"/>
+<line x1="42" y1="171.0" x2="1078" y2="171.0" stroke="#cddae1" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="42" y="214.0" font-size="25" font-weight="700" fill="#153049" text-anchor="start">各款商品对边际利润变动的贡献</text>
+<text x="1078" y="214.0" font-size="18" font-weight="400" fill="#50687b" text-anchor="end">单位  /  元</text>
+<line x1="40" y1="451.4" x2="1080" y2="451.4" stroke="#92a9b7" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="30" y="457.4" font-size="16" font-weight="400" fill="#50687b" text-anchor="middle">0</text>
+<line x1="183" y1="282.0" x2="241" y2="282.0" stroke="#8da4b3" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="67" y="282.0" width="116" height="169.4" rx="3" fill="#087767"/>
+<text x="125" y="269.0" font-size="20" font-weight="700" fill="#087767" text-anchor="middle">+52,467.30</text>
+<text x="125" y="522.0" font-size="20" font-weight="600" fill="#153049" text-anchor="middle">其余 20 款</text>
+<line x1="357" y1="364.3" x2="415" y2="364.3" stroke="#8da4b3" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="241" y="282.0" width="116" height="82.3" rx="3" fill="#bd482c"/>
+<text x="299" y="269.0" font-size="20" font-weight="700" fill="#bd482c" text-anchor="middle">-25,490.08</text>
+<text x="299" y="522.0" font-size="20" font-weight="600" fill="#153049" text-anchor="middle">SKU015</text>
+<line x1="531" y1="420.3" x2="589" y2="420.3" stroke="#8da4b3" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="415" y="364.3" width="116" height="56.1" rx="3" fill="#bd482c"/>
+<text x="473" y="351.3" font-size="20" font-weight="700" fill="#bd482c" text-anchor="middle">-17,362.65</text>
+<text x="473" y="522.0" font-size="20" font-weight="600" fill="#153049" text-anchor="middle">SKU003</text>
+<line x1="705" y1="457.5" x2="763" y2="457.5" stroke="#8da4b3" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="589" y="420.3" width="116" height="37.1" rx="3" fill="#bd482c"/>
+<text x="647" y="407.3" font-size="20" font-weight="700" fill="#bd482c" text-anchor="middle">-11,499.98</text>
+<text x="647" y="522.0" font-size="20" font-weight="600" fill="#153049" text-anchor="middle">SKU018</text>
+<line x1="879" y1="474.0" x2="937" y2="474.0" stroke="#8da4b3" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="763" y="457.5" width="116" height="16.5" rx="3" fill="#bd482c"/>
+<text x="821" y="444.5" font-size="20" font-weight="700" fill="#bd482c" text-anchor="middle">-5,119.29</text>
+<text x="821" y="522.0" font-size="20" font-weight="600" fill="#153049" text-anchor="middle">SKU004</text>
+<rect x="937" y="451.4" width="116" height="22.6" rx="3" fill="#153049"/>
+<text x="995" y="438.4" font-size="20" font-weight="700" fill="#153049" text-anchor="middle">-7,004.70</text>
+<text x="995" y="522.0" font-size="20" font-weight="600" fill="#153049" text-anchor="middle">合计变动</text>
+</g>
+</svg>

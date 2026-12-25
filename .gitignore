@@ -1,0 +1,23 @@
+# Local Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Local SQLite working files (the sample database stays tracked)
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqbpro
+
+# Editors, OS metadata and Power BI local caches
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+~$*
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+.env

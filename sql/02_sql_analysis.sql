@@ -1,8 +1,8 @@
 -- =====================================================================
 -- 02_sql_analysis.sql
 -- 跨境多产品线「毛利与单位成本归因 + 滚动预测」核心分析 SQL
--- 兼容环境：SQLite 3（可直接由 03_run_sql.py 执行，或用 DB Browser for SQLite 打开）/ MySQL 8+
--- 核心防错原则：所有事实表先各自聚合到 [month, sku_id] 粒度，再相互 LEFT JOIN，
+-- 执行环境：SQLite 3。用 03_run_sql.py 按顺序建表，或在示例库中逐段查询。
+-- 核心防错原则：所有事实表先各自聚合到 [month, sku_id] 粒度，再按同一粒度关联，
 --              严禁把订单明细与退货明细直接按 sku_id JOIN（会发生一对多扇出、金额翻倍）。
 -- 脚本说明：-- @query: 表名 为分段标记，03_run_sql.py 会逐段执行并把结果存入 t_表名 与同名 CSV。
 -- =====================================================================
@@ -36,7 +36,7 @@ l AS (       -- 头程批次按到仓月份聚合为 SKU × 月加权单位头�
     FROM fact_logistics_batch
     GROUP BY arrival_month, sku_id
 ),
-base AS (    -- 以月度成本表的完整月份骨架 LEFT JOIN 各聚合结果，保证无缺失月份
+base AS (    -- 只保留订单、成本、SKU 与汇率齐全的月份，退货、物流和广告用左连接
     SELECT
         c.month, c.sku_id,
         s.product_line, s.factory_id, s.size_tier,
@@ -51,7 +51,7 @@ base AS (    -- 以月度成本表的完整月份骨架 LEFT JOIN 各聚合结�
         (o.gross_usd - COALESCE(r.refund_usd, 0)) * fx.usd_to_cny AS net_rev_rmb,
         c.purchase_cost_rmb,
         l.raw_headhaul_unit,
-        -- 头程口径补全：当月无到仓批次时，取该 SKU 近 3 个已到仓月份均值（AVG 自动忽略 NULL）
+        -- 头程口径补全：当月无到仓批次时，取该 SKU 前 3 行中非空的月单位成本算术平均值
         COALESCE(
             l.raw_headhaul_unit,
             AVG(l.raw_headhaul_unit) OVER (
@@ -84,7 +84,7 @@ SELECT
     ROUND(ad_spend_rmb, 2) AS ad_spend_rmb,                             -- 广告投流费用
     ROUND((return_qty - resellable_qty) * purchase_cost_rmb + return_qty * 2.0 * fx, 2) AS return_loss_rmb, -- 退货损耗（不可售采购成本+每件$2处理费）
     ROUND(net_qty * purchase_cost_rmb * tax_rebate_rate, 2) AS tax_rebate_rmb, -- 出口退税收益（简化口径：净销量×采购成本×退税率）
-    -- 单品边际利润（简历中“净利影响”的严谨口径：扣完全部变动费用，不含总部固定管理费分摊）
+    -- 单品边际利润（扣除本模型中的变动费用，不含总部固定管理费分摊）
     ROUND(net_rev_rmb - net_qty * purchase_cost_rmb - net_qty * headhaul_unit_rmb
           - net_rev_rmb * referral_rate
           - gross_qty * fba_fee_usd * fx
@@ -166,7 +166,7 @@ FROM w WHERE prev3_headhaul IS NOT NULL AND headhaul_unit_avg / prev3_headhaul >
 ORDER BY month DESC, sku_id, rule_code;
 
 -- @query: factor_bridge
--- 第 4 段：单位边际利润环比差异桥接（2026-11 对比 2026-10，统一除以净销量，数学上精确无残差）
+-- 第 4 段：单位边际利润环比差异桥接（2026-11 对比 2026-10，统一除以净销量，分项舍入可能产生尾差）
 SELECT
     cur.sku_id,
     cur.product_line,

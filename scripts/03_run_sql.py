@@ -61,7 +61,7 @@ src_gross_rmb = conn.execute("""
 pnl_gross_rmb = conn.execute("SELECT SUM(gross_rev_rmb) FROM t_sku_monthly_pnl").fetchone()[0]
 diff = abs(src_gross_rmb - pnl_gross_rmb)
 print(f"\n对账校验：原始订单折算总额 = {src_gross_rmb:,.2f}，损益表毛收入合计 = {pnl_gross_rmb:,.2f}，差额 = {diff:.4f}")
-assert diff < 0.05, "对账不平！请检查 SQL 是否存在关联扇出或漏行。"
-
 conn.close()
+if diff >= 0.05:
+    raise ValueError("毛收入对账差额达到或超过 0.05 元，请检查重复关联或漏行。")
 print("全部 SQL 执行完成，数据库已保存：", DB_PATH)

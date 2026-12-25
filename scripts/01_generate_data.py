@@ -95,7 +95,7 @@ for mi, m in enumerate(MONTHS):
     for _, s in dim_sku.iterrows():
         sid = s["sku_id"]
         p = sku_base[sid]
-        # 单量：基准 × 季节 × 随机波动（按泊松近似生成整月订单数）
+        # 单量：基准 × 季节 × 随机波动，再按每单 1.25 件估算订单数
         expected_qty = p["base_qty"] * season * rng.uniform(0.94, 1.06)
         n_orders = max(20, int(round(expected_qty / 1.25)))
         day_offsets = rng.integers(1, days_in_month + 1, size=n_orders)
@@ -112,9 +112,9 @@ for mi, m in enumerate(MONTHS):
             })
             month_gross_usd += q * pr
 
-            # 按订单生成退货（退货月份记为当月或次月简化为当月发生，退货率口径=退货件数/发货件数）
+            # 按订单生成退货（假定当月发生，件数退货率 = 退货件数 / 发货件数）
             ret_rate = p["return_rate"]
-            # 【埋点3】SKU015、SKU018 在 10-11 月退货率异常飙升至约 22%
+            # 【埋点3】SKU015、SKU018 在 10-11 月的退货触发参数升至 0.22，实际件数退货率另行统计
             if sid in ("SKU015", "SKU018") and m in ("2026-10", "2026-11"):
                 ret_rate = 0.22
             if rng.random() < ret_rate * 2.2 and q >= 1:  # 放大触发频率后按退货件数截断
@@ -134,7 +134,7 @@ for mi, m in enumerate(MONTHS):
 
         # 广告花费：按目标 TACOS 计算（加少量随机噪声）
         tacos = p["tacos"] * rng.uniform(0.9, 1.1)
-        # 【埋点1】低客单 SKU003、SKU004 在 10-11 月广告费率飙升到 30%~36%
+        # 【埋点1】SKU003、SKU004 在 10-11 月的目标广告费率为 30%~36%，实际费率按净收入计算
         if sid in ("SKU003", "SKU004") and m in ("2026-10", "2026-11"):
             tacos = rng.uniform(0.30, 0.36)
         ad_spend_usd = round(month_gross_usd * (1 - p["return_rate"]) * tacos, 2)
@@ -171,7 +171,8 @@ pd.DataFrame(ad_rows).to_csv(os.path.join(OUT_DIR, "fact_ad_spend.csv"), index=F
 pd.DataFrame(batch_rows).to_csv(os.path.join(OUT_DIR, "fact_logistics_batch.csv"), index=False, encoding="utf-8-sig")
 
 print("原始数据生成完成，目录：", OUT_DIR)
-for name, df in [("dim_sku", dim_sku), ("dim_fx", fx_df), ("fact_orders", pd.DataFrame(order_rows)),
+for name, df in [("dim_sku", dim_sku), ("dim_fx", fx_df), ("dim_cost_monthly", pd.DataFrame(cost_rows)),
+                 ("fact_orders", pd.DataFrame(order_rows)),
                  ("fact_returns", pd.DataFrame(return_rows)), ("fact_ad_spend", pd.DataFrame(ad_rows)),
                  ("fact_logistics_batch", pd.DataFrame(batch_rows))]:
     print(f"  {name}: {len(df)} 行")

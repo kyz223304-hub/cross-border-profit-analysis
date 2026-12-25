@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """
 04_rolling_forecast.py
-滚动预测：基于最近 6 个月（2026-06 ~ 2026-11）损益结果，预测未来 3 个月（2026-12 ~ 2027-02）
+滚动预测：使用 6 个月样本中最近 3 个月（2026-09 ~ 2026-11）的损益结果，预测未来 3 个月（2026-12 ~ 2027-02）
 各 SKU 的净销量、净销售收入与边际利润，输出「基准 / 乐观 / 悲观」三种情景。
-方法定位：可解释的移动加权平均 + 情景参数敏感性测算（非黑盒预测模型，便于面试讲清假设与局限）。
+方法定位：近三个月加权平均与固定情景参数。三个预测月共用同一组历史数据。
 运行前请先运行 03_run_sql.py 生成 sku_monthly_pnl.csv。
 """
 import os
@@ -46,8 +46,8 @@ bp = pd.DataFrame(base_params)
 # 三种情景参数（全部为显式假设，可在下方直接修改重跑）
 scenarios = {
     "基准情景": {"vol_factor": 1.00, "cost_factor": 1.00, "ad_delta": 0.00},
-    "乐观情景": {"vol_factor": 1.05, "cost_factor": 0.97, "ad_delta": -0.03},   # 销量+5%，采购成本-3%，广告费率-3个百分点
-    "悲观情景": {"vol_factor": 0.90, "cost_factor": 1.05, "ad_delta": 0.03},    # 销量-10%，采购成本+5%，广告费率+3个百分点
+    "乐观情景": {"vol_factor": 1.05, "cost_factor": 0.97, "ad_delta": -0.03},   # 销量+5%，采购和头程单位成本-3%，广告费率-3个百分点
+    "悲观情景": {"vol_factor": 0.90, "cost_factor": 1.05, "ad_delta": 0.03},    # 销量-10%，采购和头程单位成本+5%，广告费率+3个百分点
 }
 # 月度季节系数（模拟假设：12月延续部分旺季需求，1-2月节后回落）
 month_season = {"2026-12": 1.08, "2027-01": 0.85, "2027-02": 0.88}
@@ -85,9 +85,13 @@ print("滚动预测已输出：", out_path, f"共 {len(fc)} 行")
 print("\n=== 未来 3 个月各情景汇总（全部 SKU 合计） ===")
 summary = fc.groupby("scenario")[["pred_net_rev_rmb", "pred_margin_profit_rmb"]].sum()
 summary["pred_margin_rate"] = (summary["pred_margin_profit_rmb"] / summary["pred_net_rev_rmb"]).round(4)
-print(summary.round(2).to_string())
+print(summary.to_string(formatters={
+    "pred_net_rev_rmb": "{:,.2f}".format,
+    "pred_margin_profit_rmb": "{:,.2f}".format,
+    "pred_margin_rate": "{:.2%}".format,
+}))
 
-print("\n=== 基准情景下 2026-12 仍预计亏损或利润显著恶化的 SKU ===")
+print("\n=== 基准情景下 2026-12 预计边际亏损的 SKU ===")
 dec_base = fc[(fc["scenario"] == "基准情景") & (fc["forecast_month"] == "2026-12")]
 loss_dec = dec_base[dec_base["pred_margin_profit_rmb"] < 0]
 print(loss_dec[["sku_id", "pred_net_rev_rmb", "pred_margin_profit_rmb", "pred_margin_rate"]].to_string(index=False))
